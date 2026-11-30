@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Magento, Inc. All rights reserved.
+ * See COPYING.txt for license details.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Everain\ProductPriceBulkUpdate\Api\BulkPriceUpdaterInterface"
+                type="Everain\ProductPriceBulkUpdate\Model\Service\BulkPriceUpdater"/>
+
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="catalogBulkPriceUpdate" xsi:type="object">Everain\ProductPriceBulkUpdate\Console\Command\BulkPriceUpdate</item>
+            </argument>
+        </arguments>
+    </type>
+
+    <!-- logs -->
+    <virtualType name="Everain\ProductPriceBulkUpdate\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="const">Everain\ProductPriceBulkUpdate\Model\Service\BulkPriceUpdater::LOG_FILE_PATH</argument>
+        </arguments>
+    </virtualType>
+
+    <virtualType name="Everain\ProductPriceBulkUpdate\Logger\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">bulk_price</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="system" xsi:type="object">Everain\ProductPriceBulkUpdate\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+
+    <type name="Everain\ProductPriceBulkUpdate\Model\Csv\PriceCsvReader">
+        <arguments>
+            <argument name="logger" xsi:type="object">Everain\ProductPriceBulkUpdate\Logger\Logger</argument>
+        </arguments>
+    </type>
+
+    <type name="Everain\ProductPriceBulkUpdate\Model\Service\BulkPriceUpdater">
+        <arguments>
+            <argument name="logger" xsi:type="object">Everain\ProductPriceBulkUpdate\Logger\Logger</argument>
+        </arguments>
+    </type>
+</config>
